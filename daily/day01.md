@@ -17,6 +17,6 @@ Answer 2: BrainPulse, StudySpark, QuizWhiz AI
 What changed: Only StudySpark showed up both times. The other two names were completely different, and the descriptions were worded differently too. Same question, different answer, because the model picks each next word with a bit of randomness.
 
 **A hallucination I caught:**
-I asked: ___
-It said: ___
-What's actually true: ___
+I asked Gemini, ChatGPT and Copilot: "What were the main points covered in Indian Data Club's 14 Days of AI Agents induction call on 20 December 2026?"
+It said: None of them made up an answer. Gemini and ChatGPT both said they couldn't find notes from the call. Copilot listed "possible topics" but clearly labelled them as guesses, not real meeting notes.
+What's actually true: I didn't catch a hallucination this time. Newer chatbots search the web and admit when they can't find something. Copilot's "possible topics" list is the closest thing: it sounds believable, and if it hadn't been labelled as a guess, it would be easy to take as fact.
