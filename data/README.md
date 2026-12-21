@@ -4,9 +4,9 @@ Public documents StudyBuddy will read from Day 8 onwards. All of them are free t
 
 | File | Source | Licence |
 |---|---|---|
-| generative-ai.pdf | Wikipedia: Generative artificial intelligence | CC BY-SA 4.0 |
+| generative-ai.pdf | Wikipedia: Generative AI | CC BY-SA 4.0 |
 | large-language-model.pdf | Wikipedia: Large language model | CC BY-SA 4.0 |
-| transformer.pdf | Wikipedia: Transformer (deep learning architecture) | CC BY-SA 4.0 |
+| transformer.pdf | Wikipedia: Transformer (deep learning) | CC BY-SA 4.0 |
 
 Wikipedia text is shared under CC BY-SA 4.0, which allows copying and sharing as long as the source is credited and the same licence is kept. Credit: Wikipedia contributors.
 
