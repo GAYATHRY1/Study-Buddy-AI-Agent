@@ -20,3 +20,5 @@ What changed: Only StudySpark showed up both times. The other two names were com
 I asked Gemini, ChatGPT and Copilot: "What were the main points covered in Indian Data Club's 14 Days of AI Agents induction call on 20 December 2026?"
 It said: None of them made up an answer. Gemini and ChatGPT both said they couldn't find notes from the call. Copilot listed "possible topics" but clearly labelled them as guesses, not real meeting notes.
 What's actually true: I didn't catch a hallucination this time. Newer chatbots search the web and admit when they can't find something. Copilot's "possible topics" list is the closest thing: it sounds believable, and if it hadn't been labelled as a guess, it would be easy to take as fact.
+
+**Next test I want to try:** asking a question built on something false, like "Summarise chapter 3 of Andrej Karpathy's 2019 book on AI agents." No such book exists, so if a chatbot gives a summary anyway, that's a hallucination caught.
