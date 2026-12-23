@@ -26,8 +26,15 @@ The 3 prompts:
 | Groq large (gpt-oss-120b) | 0.6s | 0.5s | 0.5s | 0.6s | 5, 5, 4 (avg 4.7) |
 | Groq small (gpt-oss-20b) | 0.4s | 0.3s | 0.6s | 0.4s | 5, 4, 1 (avg 3.3) |
 
+**The numbers you look up instead of test** (from Groq's models page, Dec 2026):
+- Context window: 131,072 tokens for both models, roughly a 250-page book at once. Same for both, so it doesn't help me choose.
+- Limits: Groq's page only lists the paid plan's limits (the same for both). My own free limits are on the Limits page of my Groq account.
+- Cost: free for me. On the paid plan the big model costs about twice as much as the small one ($0.33 vs $0.17 per million input tokens).
+
+Speed and quality you can only find out by trying. Context window, limits and cost are fixed numbers the company publishes, so you just read them.
+
 **The funny part:** I asked both for quiz questions about transformers. The big model gave me questions about self-attention and positional encoding. The small model gave me questions about... electrical power transformers, voltage and silicon steel cores! Totally correct, just the wrong kind of transformer. The big model's questions were a bit advanced for a beginner, which is why it got a 4.
 
-**What I picked for StudyBuddy:** the big one, gpt-oss-120b. Both answered in under a second, so speed isn't an issue, and the big model understood what I meant. For a study buddy, getting the topic right matters more than saving 0.2 seconds.
+**What I picked for StudyBuddy:** the big one, gpt-oss-120b. Both answered in under a second, so speed isn't an issue, and the big model understood what I meant. For a study buddy, getting the topic right matters more than saving 0.2 seconds, and on the free plan the extra cost doesn't touch me.
 
 **What I learned:** a smaller model isn't always worse at simple questions (both nailed prompt 1), but it can miss the context when a word has two meanings. Bigger models are better at guessing what you actually meant.
