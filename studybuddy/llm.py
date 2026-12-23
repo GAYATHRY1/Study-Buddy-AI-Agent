@@ -20,13 +20,14 @@ GROQ_MODEL = "openai/gpt-oss-120b"  # picked on Day 3: as fast as the small one,
 OLLAMA_MODEL = "llama3.2"
 
 
-def get_llm(temperature=0.3, model=None, max_tokens=1024, provider=None):
+def get_llm(temperature=0.3, model=None, max_tokens=1024, provider=None, **extra_settings):
     """Return the chat model StudyBuddy uses.
 
     temperature: 0 = steady, same answer each time. Higher = more creative.
     max_tokens: the longest reply allowed.
     provider: leave empty to use LLM_PROVIDER from .env (groq if it isn't set).
     model: leave empty to use that provider's default model.
+    extra_settings: anything else the model accepts (for example reasoning_format).
     """
     provider = (provider or os.getenv("LLM_PROVIDER") or "groq").strip().lower()
 
@@ -34,17 +35,17 @@ def get_llm(temperature=0.3, model=None, max_tokens=1024, provider=None):
         from langchain_groq import ChatGroq
 
         model = model or GROQ_MODEL
-        extra = {}
+        extra = dict(extra_settings)
         if model.startswith("openai/gpt-oss"):
             # gpt-oss "thinks" before it answers; keep the thinking short
             # so it doesn't use up the whole reply budget
-            extra["reasoning_effort"] = "low"
+            extra.setdefault("reasoning_effort", "low")
         return ChatGroq(model=model, temperature=temperature, max_tokens=max_tokens, **extra)
 
     if provider == "ollama":
         # only needed if I use Ollama: pip install langchain-ollama
         from langchain_ollama import ChatOllama
 
-        return ChatOllama(model=model or OLLAMA_MODEL, temperature=temperature, num_predict=max_tokens)
+        return ChatOllama(model=model or OLLAMA_MODEL, temperature=temperature, num_predict=max_tokens, **extra_settings)
 
     raise ValueError(f"LLM_PROVIDER must be 'groq' or 'ollama', not '{provider}'")
