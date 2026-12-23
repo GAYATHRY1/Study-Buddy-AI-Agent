@@ -15,7 +15,7 @@ load_dotenv()  # reads GROQ_API_KEY and LLM_PROVIDER from my .env file (never fr
 
 # Default model for each provider.
 # Groq list: console.groq.com/docs/models (the Llama models there now need an enterprise plan)
-GROQ_MODEL = "openai/gpt-oss-20b"
+GROQ_MODEL = "openai/gpt-oss-120b"  # picked on Day 3: as fast as the small one, and it got the topic right
 # Ollama: a small model I download once with "ollama pull llama3.2"
 OLLAMA_MODEL = "llama3.2"
 

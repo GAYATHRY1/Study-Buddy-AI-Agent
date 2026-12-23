@@ -1,0 +1,33 @@
+# Day 3: Open vs closed models, and comparing models
+
+**Open vs closed models, in my words:**
+- Open-weight models (Llama, Gemma, Mistral, gpt-oss): anyone can download the model itself and run it on their own computer or server.
+- Closed models (GPT, Gemini, Claude): you can only use them through the company's app or API. You can't download them.
+
+**Cloud vs my own laptop:**
+- Groq runs models in the cloud. It's super fast and free to start, but my questions go to their servers.
+- Ollama runs a small model on my own laptop. Nothing leaves my computer and there's no key, but it's slower and needs a decent laptop and a big download.
+
+**How to compare models:** answer quality, speed, cost, context window (how much text it can read at once) and free limits.
+
+**The LangChain family:** `langchain-core` (the basic building blocks), `langchain` (the main toolkit), small add-on packages for each model company like `langchain-groq` and `langchain-ollama`, LangGraph (for building agents) and LangSmith (for watching and testing what your app does).
+
+**What I built today:** `get_llm()` in `studybuddy/llm.py` now reads `LLM_PROVIDER` from my `.env` file. Set it to `groq` and StudyBuddy uses Groq's cloud, set it to `ollama` and it uses a model on my laptop. The rest of StudyBuddy doesn't care which one it is. That's the whole point of LangChain: swap the model by changing one line.
+
+**My comparison:** I skipped Ollama today (big download, tired brain, and the challenge says comparing two cloud models is fine) and compared a big and a small model on Groq with `day03_challenge.py`.
+
+The 3 prompts:
+1. What is generative AI? Answer in one line.
+2. Explain what a token is in an LLM, in 2 short lines, for a beginner.
+3. Give me 3 quick quiz questions about transformers, with answers.
+
+| Model | Prompt 1 | Prompt 2 | Prompt 3 | Average | Quality (1-5) |
+|---|---|---|---|---|---|
+| Groq large (gpt-oss-120b) | 0.6s | 0.5s | 0.5s | 0.6s | 5, 5, 4 (avg 4.7) |
+| Groq small (gpt-oss-20b) | 0.4s | 0.3s | 0.6s | 0.4s | 5, 4, 1 (avg 3.3) |
+
+**The funny part:** I asked both for quiz questions about transformers. The big model gave me questions about self-attention and positional encoding. The small model gave me questions about... electrical power transformers, voltage and silicon steel cores! Totally correct, just the wrong kind of transformer. The big model's questions were a bit advanced for a beginner, which is why it got a 4.
+
+**What I picked for StudyBuddy:** the big one, gpt-oss-120b. Both answered in under a second, so speed isn't an issue, and the big model understood what I meant. For a study buddy, getting the topic right matters more than saving 0.2 seconds.
+
+**What I learned:** a smaller model isn't always worse at simple questions (both nailed prompt 1), but it can miss the context when a word has two meanings. Bigger models are better at guessing what you actually meant.
