@@ -25,6 +25,7 @@ The 3 prompts:
 |---|---|---|---|---|---|
 | Groq large (gpt-oss-120b) | 0.6s | 0.5s | 0.5s | 0.6s | 5, 5, 4 (avg 4.7) |
 | Groq small (gpt-oss-20b) | 0.4s | 0.3s | 0.6s | 0.4s | 5, 4, 1 (avg 3.3) |
+| Groq Qwen (qwen3.8-27b), extra run | 0.6s | 0.2s | 1.3s | 0.7s | 5, 5, 1 (avg 3.7) |
 
 **The numbers we look up instead of test** (from Groq's models page, Dec 2026):
 - Context window: 131,072 tokens for both models, roughly a 250-page book at once. Same for both, so it doesn't help me choose.
@@ -34,6 +35,8 @@ The 3 prompts:
 Speed and quality we can only find out by trying. Context window, limits and cost are fixed numbers the company publishes, so we just read them.
 
 **The funny part:** I asked both for quiz questions about transformers. The big model gave me questions about self-attention and positional encoding. The small model gave me questions about... electrical power transformers, voltage and silicon steel cores! Totally correct, just the wrong kind of transformer. The big model's questions were a bit advanced for a beginner, which is why it got a 4.
+
+**Extra run with Qwen:** after the form I tried one more model, Qwen (qwen3.8-27b, from Alibaba), with `day03_extra.py`. It gave the friendliest token explanation ("like how you read individual words in a sentence"), but for the quiz it went straight to electrical transformers too, voltage and turns ratios and all. So that's 2 out of 3 models thinking of the electrical kind! The big gpt-oss-120b is still the only one that understood I meant AI.
 
 **What I picked for StudyBuddy:** the big one, gpt-oss-120b. Both answered in under a second, so speed isn't an issue, and the big model understood what I meant. For a study buddy, getting the topic right matters more than saving 0.2 seconds, and on the free plan the extra cost doesn't touch me.
 
