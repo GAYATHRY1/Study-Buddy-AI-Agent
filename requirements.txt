@@ -1,3 +1,5 @@
 langchain
 langchain-groq
 python-dotenv
+# only if I use a local model with Ollama
+langchain-ollama
