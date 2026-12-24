@@ -1,35 +1,45 @@
 # Day 4: Prompt templates and my first chain
 
-**Prompt templates, in my words:** a prompt with blanks, like a form. I write it once with spaces like `{topic}` and `{audience}`, and StudyBuddy fills them in every time. No more copy-pasting the same long prompt and changing one word.
+**Workflow vs agent, in one line:** in a workflow I decide the steps and their order (explain, then make revision points), while in an agent the model decides for itself which steps to take.
 
-**A chain, in my words:** steps joined with `|`, where the output of one step goes straight into the next. My first chain is:
+**Prompt templates, in my words:** a prompt with blanks, like a form. I write it once with spaces like `{topic}` and `{level}`, and StudyBuddy fills them in every time. All the prompt text now lives in the templates in `studybuddy/chains.py`, not in the code that calls them.
+
+**A chain, in my words:** steps joined with `|`, where the output of one step goes straight into the next. This pipe style is called LCEL:
 
 `prompt template | model | output parser`
 
-The template fills the blanks, the model answers, and the output parser keeps just the text (without it I get a message object with lots of extra info).
+The template fills the blanks, the model answers, and `StrOutputParser` keeps just the text.
 
-**Two chains joined together:** the explain chain writes an explanation, and the revision chain turns that explanation into 5 revision points. `study_chain` runs one after the other, so one call gives me both.
+**What I built today** (`studybuddy/chains.py`):
+- `explain_chain`: explains any topic at school, college or professional level
+- `study_chain`: a two-step workflow. Step 1 explains the topic, step 2 turns the explanation into 3 revision points
 
-**What I built today:** `studybuddy/chains.py` with:
-- `explain(topic, level)`: explains any topic at beginner, intermediate or advanced level
-- `study(topic, level)`: explanation plus 5 revision points in one go
+and `day04_challenge.py`, which runs them and uses `.batch()` to send several inputs at once.
 
-and `day04_challenge.py` to try them out.
+**Same topic, three levels** (attention in transformers, all three with one `.batch()` call in 1.1s):
+- School: a recipe again! When you add later ingredients you keep "preheat oven" in mind, and attention is the model's "focus-meter" for the words that matter most.
+- College: query, key and value vectors, scaled dot-product, softmax, weighted sum, multi-head and self-attention.
+- Professional: the full formula, causal masking for generation, and the trade-off: attention costs O(N²) with sequence length, so long texts eat memory.
 
-**Same topic, three levels** (topic: attention in transformers):
-- Beginner (2.1s): a chocolate chip cookie recipe! While you read "mix the butter and sugar" your brain still remembers the ingredients list, and attention lets a transformer look back at every other word the same way. Plus a texting example: "I'll bring the cake tomorrow".
-- Intermediate (1.0s): 7 numbered steps with the proper words: self-attention, query, key and value, scaled dot-product, softmax, weighted sum, multi-head, residual + LayerNorm.
-- Advanced (0.8s): straight into the formula, softmax(QKᵀ/√d_k)V, multi-head attention, and the trade-off: the cost grows with the square of the sentence length (O(N²)), which makes long inputs expensive.
+**My revision points** (study_chain on 3 topics at college level, `.batch()`, 1.4s for all six model calls):
 
-Same template every time. I only changed one blank (the level) and got three totally different answers.
+Tokens
+- Tokens are the smallest text units a model reads or writes, often sub-word pieces like "un-" or "##breakable".
+- Each token maps to an integer ID in a fixed vocabulary (30,000 to 100,000 entries) and is looked up as a dense embedding vector.
+- Model limits (e.g., 2048 tokens) define sequence length, and generation proceeds token by token, predicting the next ID each step.
 
-**My revision points** (the full chain: explanation -> revision points, two model calls in 1.2s):
-- A transformer assigns a weight to every pair of words to decide how important each word is for understanding the current word.
-- High weights mean the model "pays close attention" to those words, while low weights mean they are largely ignored.
-- For each word, the model mixes information from all other words according to these weights, creating a richer meaning.
-- The process mirrors how we use context, e.g., using "river" to interpret the meaning of "bank" in a sentence.
-- This attention mechanism lets the transformer consider the whole sentence simultaneously, similar to recalling earlier steps while following a recipe.
+Temperature
+- Low temperature (below 1) concentrates probability on the top tokens, so output is more deterministic and less creative.
+- High temperature (above 1) flattens the distribution, so output is more random and imaginative, but can become incoherent.
+- Temperature 1 means no scaling; the typical range people tune is 0.6 to 1.2.
 
-The "river bank" example in the revision points came from the explanation step, so I can see the first chain's answer really did feed into the second one.
+Context window
+- The context window is the slice of text a model can "see" at one time.
+- When input is too long, older tokens are dropped or the text is cut off, but chunking can split long documents into overlapping windows.
+- Larger windows keep more context but need more memory and compute.
 
-**What I learned:** a template saves me from rewriting the same long prompt, and the level blank decides how deep the answer goes. A chain is just steps passed along with `|`, and the second step only sees what the first one gave it. The model really loves chocolate chip cookies too: it used the same recipe example both times I asked at beginner level.
+**The bugs I hit on the way (my favourite part):**
+1. My first prompt listed all three level styles at once, and the model got confused and wrote school, college AND professional in one answer. Fix: only the chosen level's style goes into the prompt.
+2. I asked about "temperature" and got a physics lesson: kinetic energy, Kelvin and a cooling cup of coffee! Same thing as Day 3's electrical transformers. Fix: the prompt now says "in the context of generative AI". After that it explained the LLM temperature setting perfectly.
+
+**What I learned:** a template saves me rewriting the same long prompt, and the wording inside it matters a lot. The model only knows what I tell it, so leaving out the subject gave me the wrong kind of temperature. A chain just passes each step's answer to the next one, and `.batch()` makes running many topics almost as fast as running one.
