@@ -27,8 +27,15 @@ from studybuddy.llm import get_llm
 # The subject I picked on Day 1
 STUDY_SUBJECT = "generative AI"
 
-# The three levels the challenge asks for
-LEVELS = ["school", "college", "professional"]
+# The three levels the challenge asks for, and how each one should sound.
+# Only the chosen level's style goes into the prompt. (When I put all three
+# in at once, the model sometimes wrote all three levels in one answer!)
+LEVEL_STYLES = {
+    "school": "Use everyday words, no jargon, and one example from daily life.",
+    "college": "Use the proper terms and explain each one in a few words.",
+    "professional": "Be precise and technical, and mention one trade-off or limitation.",
+}
+LEVELS = list(LEVEL_STYLES)
 
 # Template 1: explain a topic at a chosen level
 explain_prompt = ChatPromptTemplate.from_messages(
@@ -36,12 +43,11 @@ explain_prompt = ChatPromptTemplate.from_messages(
         (
             "system",
             "You are StudyBuddy, a friendly study helper for {subject}. "
-            "Explain topics to a {level} learner in under 120 words.\n"
-            "school: everyday words, no jargon, one example from daily life.\n"
-            "college: the proper terms, each explained in a few words.\n"
-            "professional: precise and technical, mention one trade-off or limitation.",
+            "Explain topics to a {level} learner in under 120 words. {style} "
+            "Write for this one level only.",
         ),
-        ("human", "Explain {topic}."),
+        # "in the context of generative AI" stops mix-ups like temperature (the weather) vs temperature (the LLM setting)
+        ("human", "Explain {topic}, in the context of {subject}."),
     ]
 ).partial(subject=STUDY_SUBJECT)  # subject is always the same, so it's filled in once here
 
@@ -53,8 +59,14 @@ revision_prompt = ChatPromptTemplate.from_template(
 
 llm = get_llm()
 
-# Step 1 on its own: {"level": ..., "topic": ...} -> explanation text
-explain_chain = explain_prompt | llm | StrOutputParser()
+# Step 1 on its own: {"level": ..., "topic": ...} -> explanation text.
+# The first step looks up the style for the chosen level and adds it as {style}.
+explain_chain = (
+    RunnablePassthrough.assign(style=lambda inputs: LEVEL_STYLES[inputs["level"]])
+    | explain_prompt
+    | llm
+    | StrOutputParser()
+)
 
 # Step 2 on its own: {"explanation": ...} -> 3 revision points
 revision_chain = revision_prompt | llm | StrOutputParser()

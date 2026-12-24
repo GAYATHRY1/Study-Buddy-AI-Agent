@@ -9,7 +9,7 @@ Change the topics below to anything from my subject.
 """
 import time
 
-from studybuddy.chains import LEVELS, explain_chain, explain_prompt, study_chain
+from studybuddy.chains import LEVEL_STYLES, LEVELS, explain_chain, explain_prompt, study_chain
 
 LEVEL_TOPIC = "attention in transformers"
 BATCH_TOPICS = ["tokens", "temperature", "context window"]
@@ -23,7 +23,7 @@ def line(title):
 
 # 1. The template with its blanks filled in. Nothing is sent to the model here.
 line("1. What the filled-in template looks like")
-for message in explain_prompt.format_messages(level="school", topic=LEVEL_TOPIC):
+for message in explain_prompt.format_messages(level="school", style=LEVEL_STYLES["school"], topic=LEVEL_TOPIC):
     print(f"[{message.type}] {message.content}")
 
 # 2. Same chain, same topic, three levels. .batch() sends all three at once.
