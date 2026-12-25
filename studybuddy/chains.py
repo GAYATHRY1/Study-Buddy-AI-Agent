@@ -17,12 +17,21 @@ StudyBuddy now has two chains:
 
 study_chain is a workflow: I decide the steps and their order. In an
 agent (later in the challenge) the model decides the steps itself.
+
+Day 5 added two helpers that return clean data instead of text
+(the shapes are in schemas.py):
+    make_flashcards(topic)  ->  a FlashcardSet (topic + list of cards)
+    make_quiz(topic)        ->  a Quiz (questions with 4 options each),
+                                checked in code before I use it
 """
+import random
+
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 
 from studybuddy.llm import get_llm
+from studybuddy.schemas import FlashcardSet, Quiz, check_question
 
 # The subject I picked on Day 1
 STUDY_SUBJECT = "generative AI"
@@ -77,3 +86,88 @@ revision_chain = revision_prompt | llm | StrOutputParser()
 study_chain = RunnablePassthrough.assign(explanation=explain_chain) | RunnablePassthrough.assign(
     revision_points=revision_chain
 )
+
+
+# ---------------------------------------------------------------------------
+# Day 5: structured output (flashcards and quizzes)
+# ---------------------------------------------------------------------------
+# with_structured_output() means the model hands back a filled-in Pydantic
+# object (from schemas.py) instead of text, so my code can use the fields
+# directly: card.question, question.options[2] and so on.
+
+flashcard_prompt = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            "You are StudyBuddy, a friendly study helper for {subject}. "
+            "Make exactly {count} flashcards for a {level} learner. {style} "
+            "Keep each question short and each answer to one line. "
+            "Only use facts you are sure of.",
+        ),
+        ("human", "Make {count} flashcards about {topic}, in the context of {subject}."),
+    ]
+).partial(subject=STUDY_SUBJECT)
+
+quiz_prompt = ChatPromptTemplate.from_messages(
+    [
+        (
+            "system",
+            "You are StudyBuddy, a friendly study helper for {subject}. "
+            "Write exactly {count} multiple-choice questions for a {level} learner. {style} "
+            "Each question has exactly four options: one clearly correct, three that sound "
+            "believable but are wrong. correct_index is the position of the correct option "
+            "in the list (0, 1, 2 or 3). Only use facts you are sure of.",
+        ),
+        ("human", "Write a {count}-question quiz about {topic}, in the context of {subject}."),
+    ]
+).partial(subject=STUDY_SUBJECT)
+
+# Same prompt | model pipe as Day 4, but the model now returns an object.
+# (No StrOutputParser at the end, because there's no text to clean up.)
+flashcard_chain = (
+    RunnablePassthrough.assign(style=lambda inputs: LEVEL_STYLES[inputs["level"]])
+    | flashcard_prompt
+    | llm.with_structured_output(FlashcardSet)
+)
+quiz_chain = (
+    RunnablePassthrough.assign(style=lambda inputs: LEVEL_STYLES[inputs["level"]])
+    | quiz_prompt
+    | llm.with_structured_output(Quiz)
+)
+
+
+def make_flashcards(topic, count=5, level="college"):
+    """Return a FlashcardSet with `count` flashcards about the topic."""
+    result = flashcard_chain.invoke({"topic": topic, "count": count, "level": level})
+    result.cards = result.cards[:count]  # sometimes the model makes one extra
+    return result
+
+
+def make_quiz(topic, count=3, level="college", tries=3):
+    """Return a Quiz with `count` checked questions about the topic.
+
+    Every question goes through check_question() first. A broken one (say
+    correct_index = 4) is thrown away, and I ask the model again for the
+    ones still missing, up to `tries` times.
+    """
+    good = []
+    for _ in range(tries):
+        missing = count - len(good)
+        if missing <= 0:
+            break
+        quiz = quiz_chain.invoke({"topic": topic, "count": missing, "level": level})
+        for question in quiz.questions:
+            problems = check_question(question)
+            if problems:
+                print(f"  (threw away a broken question: {'; '.join(problems)})")
+            elif len(good) < count:
+                good.append(question)
+
+    # Models love putting the right answer in the same spot (often the first
+    # one), so I shuffle the options and move correct_index along with them.
+    for question in good:
+        right_answer = question.options[question.correct_index]
+        random.shuffle(question.options)
+        question.correct_index = question.options.index(right_answer)
+
+    return Quiz(topic=topic, questions=good)
