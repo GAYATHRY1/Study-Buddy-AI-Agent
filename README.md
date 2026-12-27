@@ -14,6 +14,8 @@ On Day 7 StudyBuddy became a small web app built with Streamlit. It has three pa
 - **Explain:** type a topic in the sidebar, pick a level, and get an explanation plus 3 revision points
 - **Flashcards:** 5 flashcards on any topic, click a question to see the answer
 
+![StudyBuddy v0.1 showing flashcards on tokens](images/studybuddy-v0.1-flashcards.jpg)
+
 To run it yourself:
 
 1. Install the packages: `pip install -r requirements.txt`
