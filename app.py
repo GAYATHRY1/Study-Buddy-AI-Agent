@@ -1,9 +1,10 @@
-"""StudyBuddy v0.1, the web app (Day 7).
+"""StudyBuddy, the web app (Day 7, plus my notes on Day 8).
 
 Everything from Days 2 to 6, now in a real web page instead of the terminal:
     - Chat:        the Day 6 chat with memory and the StudyBuddy persona
     - Explain:     the Day 4 study_chain (explanation + 3 revision points)
     - Flashcards:  the Day 5 make_flashcards, each card in a click-to-open box
+    - My notes:    Day 8, pick a file from data/ and press "Summarise my notes"
 
 Run it with:
     streamlit run app.py
@@ -19,8 +20,9 @@ reads it from there.
 """
 import streamlit as st
 
-from studybuddy.chains import LEVELS, STUDY_SUBJECT, make_flashcards, study_chain
+from studybuddy.chains import DEFAULT_MAX_PAGES, LEVELS, STUDY_SUBJECT, make_flashcards, study_chain, summarise_docs
 from studybuddy.chat import chat, new_history
+from studybuddy.loaders import load_file, note_files
 
 st.set_page_config(page_title="StudyBuddy", page_icon="📚")
 
@@ -48,13 +50,23 @@ with st.sidebar:
     cards_clicked = st.button("Flashcards", width="stretch")
 
     st.divider()
+    st.header("My notes")
+    files = note_files("data")
+    chosen = st.selectbox("File from data/", files, format_func=lambda path: path.name)
+    max_pages = st.slider(
+        "PDF pages to read", 1, 15, DEFAULT_MAX_PAGES,
+        help="Fewer pages = faster, and kinder to the free Groq limits",
+    )
+    summary_clicked = st.button("Summarise my notes", width="stretch")
+
+    st.divider()
     if st.button("Start a new chat", width="stretch"):
         st.session_state.history = new_history()
         st.session_state.messages = []
         st.session_state.result = None
         st.rerun()
 
-    st.caption(f"StudyBuddy v0.1 · topic: {STUDY_SUBJECT}")
+    st.caption(f"StudyBuddy v0.2 · topic: {STUDY_SUBJECT}")
 
 if explain_clicked or cards_clicked:
     if not topic.strip():
@@ -72,11 +84,24 @@ if explain_clicked or cards_clicked:
         except Exception as error:  # e.g. a 429 "rate limit" from the free tier
             st.sidebar.error(f"Something went wrong: {error}")
 
+if summary_clicked:
+    if chosen is None:
+        st.sidebar.warning("Put a PDF or text file in the data/ folder first.")
+    else:
+        try:
+            with st.spinner(f"Reading and summarising {chosen.name}..."):
+                docs = load_file(chosen)
+                summary, method, seconds = summarise_docs(docs, max_pages=max_pages)
+            pages_read = min(len(docs), max_pages)
+            st.session_state.result = ("summary", chosen.name, (method, seconds, pages_read, len(docs)), summary)
+        except Exception as error:
+            st.sidebar.error(f"Something went wrong: {error}")
+
 # ---------------------------------------------------------------------------
 # Main page
 # ---------------------------------------------------------------------------
 st.title("📚 StudyBuddy")
-st.caption(f"My AI study buddy for {STUDY_SUBJECT}. Chat below, or use Explain and Flashcards on the left.")
+st.caption(f"My AI study buddy for {STUDY_SUBJECT}. Chat below, or use Explain, Flashcards and My notes on the left.")
 
 # The latest Explain or Flashcards answer, shown above the chat
 if st.session_state.result:
@@ -87,6 +112,11 @@ if st.session_state.result:
             st.write(answer["explanation"])
             st.markdown("**Revision points**")
             st.markdown(answer["revision_points"])
+        elif kind == "summary":
+            method, seconds, pages_read, total_pages = shown_level
+            st.subheader(f"Summary: {shown_topic}")
+            st.caption(f"{method} summary of {pages_read} of {total_pages} page(s), {seconds:.1f}s")
+            st.markdown(answer)
         else:
             st.subheader(f"Flashcards: {shown_topic} ({shown_level} level)")
             st.caption("Click a question to see the answer.")

@@ -1,0 +1,36 @@
+My generative AI notes (from my first week of the 14 Days of AI Agents challenge)
+
+AI agent vs chatbot
+A chatbot just replies to what you ask. An agent can use tools, make decisions and take steps on its own to get a goal done.
+
+The four circles
+AI is the biggest circle. Machine learning sits inside it, deep learning inside that, and generative AI inside deep learning. Examples: game bots (AI), Netflix recommendations (ML), self-driving car vision (DL), Midjourney and Copilot (GenAI).
+
+How an LLM works
+It guesses the next small piece of a word (a token), one at a time. It learns in three steps: reading a huge amount of text (pre-training), being taught to follow instructions (instruction tuning), then people rating its answers so it gets better (RLHF).
+Ask the same question twice and you can get different answers, because the model picks each next word with a bit of randomness.
+
+Tokens, temperature and the context window
+A token is a small piece of text the model reads or writes, often part of a word.
+Temperature 0 gives the same steady answer every time. Higher temperature gives more variety.
+The context window is how much text the model can read at once. My Groq model can read about 131,000 tokens, roughly a 250-page book.
+
+Open vs closed models
+Open-weight models (Llama, Gemma, Mistral, gpt-oss) can be downloaded and run on your own computer. Closed models (GPT, Gemini, Claude) can only be used through the company's app or API.
+Groq runs models in the cloud: very fast, but my questions go to their servers. Ollama runs a small model on my laptop: private and no key, but slower.
+StudyBuddy uses gpt-oss-120b on Groq. Smaller models sometimes thought "transformer" meant the electrical kind.
+
+LangChain basics
+LangChain is one simple way to talk to many different models. get_llm() lives in one place, so I can swap the model by changing one line.
+Messages: the system message sets the role and rules, the human message is my question, the AI message is the reply.
+A prompt template is a prompt with blanks, like a form. A chain joins steps with | so the output of one step goes into the next: prompt | model | output parser.
+In a workflow I decide the steps. In an agent the model decides the steps itself.
+
+Structured output
+Free text is nice to read but hard for code to use. With Pydantic and with_structured_output(), the model hands back fixed fields, like a quiz question with four options and the index of the right one. The shape can be right and the value still wrong, so I still check the values in code.
+
+Chat memory
+LLMs don't remember anything between calls. A chat app keeps a list of messages and sends the whole list every turn. Long lists cost more and get slower, so StudyBuddy keeps the system message plus the last few messages. Trimmed too much, it forgets my name.
+
+Streamlit
+Streamlit turns a Python file into a web app. Every click reruns the whole file, so anything that has to survive goes in st.session_state.

@@ -3,5 +3,9 @@ langchain-groq
 python-dotenv
 # Day 7: the web app
 streamlit
+# Day 8: reading PDFs and web pages
+langchain-community
+pypdf
+beautifulsoup4
 # only if I use a local model with Ollama
 langchain-ollama
