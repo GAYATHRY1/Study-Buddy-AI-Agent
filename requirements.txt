@@ -7,5 +7,10 @@ streamlit
 langchain-community
 pypdf
 beautifulsoup4
+# Day 9: splitting text and free local embeddings (sentence-transformers brings PyTorch)
+langchain-text-splitters
+langchain-huggingface
+sentence-transformers
+numpy
 # only if I use a local model with Ollama
 langchain-ollama
