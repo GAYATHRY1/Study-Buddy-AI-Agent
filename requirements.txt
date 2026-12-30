@@ -12,5 +12,7 @@ langchain-text-splitters
 langchain-huggingface
 sentence-transformers
 numpy
+# Day 10: the vector store (saved on my laptop in chroma_db/)
+langchain-chroma
 # only if I use a local model with Ollama
 langchain-ollama
