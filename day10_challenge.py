@@ -93,5 +93,5 @@ all_chunks = store.get(include=["documents"])["documents"]
 phrase = "words matter most"
 hits = [c for c in all_chunks if phrase in c.lower()]
 print(f'\nKeyword search for the exact words "{phrase}": {len(hits)} chunk(s) out of {len(all_chunks)}')
-print("-> The books say 'attention', not 'words matter most', so a keyword search")
-print("   has nothing to match. Semantic search finds it anyway, by meaning.")
+print("-> The books say 'attention', not 'words matter most', so a keyword search has")
+print("   nothing to match. Did semantic search find a passage about attention?")
