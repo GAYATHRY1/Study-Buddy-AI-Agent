@@ -15,6 +15,8 @@ Two rules make it honest:
 And every chunk is labelled with its file and page, like [transformer.pdf p.3],
 so the answer can name its sources and I can open the page and check.
 """
+import re
+
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
@@ -96,4 +98,6 @@ def cited_sources(answer, docs):
 
     An empty list means the answer named no real source, or one it never read."""
     text = answer.replace("\u2011", "-")  # some models write a non-breaking hyphen in file names
-    return [label for label in dict.fromkeys(where(d) for d in docs) if label in text]
+    labels = dict.fromkeys(where(d) for d in docs)  # each label once, in order
+    # (?!\d) so "transformer.pdf p.1" doesn't count as found inside "transformer.pdf p.10"
+    return [label for label in labels if re.search(re.escape(label) + r"(?!\d)", text)]
