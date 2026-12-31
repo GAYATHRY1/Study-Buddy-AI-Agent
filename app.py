@@ -1,10 +1,12 @@
-"""StudyBuddy, the web app (Day 7, plus my notes on Day 8).
+"""StudyBuddy, the web app (Day 7, my notes on Day 8, Ask my notes on Day 11).
 
 Everything from Days 2 to 6, now in a real web page instead of the terminal:
     - Chat:        the Day 6 chat with memory and the StudyBuddy persona
     - Explain:     the Day 4 study_chain (explanation + 3 revision points)
     - Flashcards:  the Day 5 make_flashcards, each card in a click-to-open box
     - My notes:    Day 8, pick a file from data/ and press "Summarise my notes"
+    - Ask my notes: Day 11, the chat box answers ONLY from my notes (RAG) and
+                   shows the file and page of each source in an expander
 
 Run it with:
     streamlit run app.py
@@ -22,7 +24,9 @@ import streamlit as st
 
 from studybuddy.chains import DEFAULT_MAX_PAGES, LEVELS, STUDY_SUBJECT, make_flashcards, study_chain, summarise_docs
 from studybuddy.chat import chat, new_history
+from studybuddy.kb import where
 from studybuddy.loaders import load_file, note_files
+from studybuddy.rag import ask, cited_sources, said_dont_know
 
 st.set_page_config(page_title="StudyBuddy", page_icon="📚")
 
@@ -43,6 +47,14 @@ if "result" not in st.session_state:
 # Sidebar: Explain and Flashcards
 # ---------------------------------------------------------------------------
 with st.sidebar:
+    # Day 11: what the chat box at the bottom does
+    mode = st.radio(
+        "Chat box mode",
+        ["Chat", "Ask my notes"],
+        help="Chat: the normal StudyBuddy chat. Ask my notes: answers only from the files in data/, with sources.",
+    )
+
+    st.divider()
     st.header("Study tools")
     topic = st.text_input("Topic", placeholder="e.g. tokens, embeddings, RLHF")
     level = st.selectbox("Level", LEVELS, index=1)  # school, college or professional
@@ -102,6 +114,8 @@ if summary_clicked:
 # ---------------------------------------------------------------------------
 st.title("📚 StudyBuddy")
 st.caption(f"My AI study buddy for {STUDY_SUBJECT}. Chat below, or use Explain, Flashcards and My notes on the left.")
+if mode == "Ask my notes":
+    st.info("Ask my notes is on: answers come only from the files in data/, with the file and page they came from.")
 
 # The latest Explain or Flashcards answer, shown above the chat
 if st.session_state.result:
@@ -127,20 +141,51 @@ if st.session_state.result:
             st.session_state.result = None
             st.rerun()
 
+
+
+def show_sources(sources):
+    """Day 11: the chunks an Ask my notes answer was built from, in a click-to-open box."""
+    if not sources:
+        return
+    with st.expander(f"Sources ({len(sources)} chunks from my notes)"):
+        for source in sources:
+            tick = " ✅ named in the answer" if source["cited"] else ""
+            st.markdown(f"**{source['label']}**{tick}")
+            st.caption(source["text"][:400] + ("..." if len(source["text"]) > 400 else ""))
+
+
 # The chat: show everything said so far
 for message in st.session_state.messages:
-    st.chat_message(message["role"]).write(message["content"])
+    with st.chat_message(message["role"]):
+        st.write(message["content"])
+        show_sources(message.get("sources"))
 
 # New message from me
-if prompt := st.chat_input("Ask me anything you are studying"):
+placeholder = "Ask a question about my notes" if mode == "Ask my notes" else "Ask me anything you are studying"
+if prompt := st.chat_input(placeholder):
     st.session_state.messages.append({"role": "user", "content": prompt})
     st.chat_message("user").write(prompt)
+    sources = None
     with st.chat_message("assistant"):
         try:
-            with st.spinner("Thinking..."):
-                # Day 6 chat(): sends persona + history, then trims to the last few messages
-                reply, st.session_state.history = chat(st.session_state.history, prompt)
+            if mode == "Ask my notes":
+                with st.spinner("Looking in my notes..."):
+                    # Day 11 RAG: retrieve chunks -> put them in the prompt -> answer from them
+                    result = ask(prompt)
+                reply = result["answer"]
+                cited = cited_sources(reply, result["docs"])
+                sources = [
+                    {"label": where(d), "text": " ".join(d.page_content.split()), "cited": where(d) in cited}
+                    for d in result["docs"]
+                ]
+                if said_dont_know(reply):
+                    st.caption("My notes don't cover this one. The chunks below were the closest it found.")
+            else:
+                with st.spinner("Thinking..."):
+                    # Day 6 chat(): sends persona + history, then trims to the last few messages
+                    reply, st.session_state.history = chat(st.session_state.history, prompt)
         except Exception as error:
             reply = f"Sorry, something went wrong: {error}"
         st.write(reply)
-    st.session_state.messages.append({"role": "assistant", "content": reply})
+        show_sources(sources)
+    st.session_state.messages.append({"role": "assistant", "content": reply, "sources": sources})
