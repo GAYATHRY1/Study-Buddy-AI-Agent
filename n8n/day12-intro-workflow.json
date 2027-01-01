@@ -1,0 +1,166 @@
+{
+  "name": "StudyBuddy Day 12 - Wikipedia to 3 bullet points",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7d5b4848-1e56-4ad7-bae3-52217dd8cae2",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Generative_artificial_intelligence",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "StudyBuddy-n8n-learning-project"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6722d66a-323e-4dea-9c61-ec4205b91f54",
+      "name": "Get Wikipedia summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0000001-0000-4000-8000-000000000001",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "f0000002-0000-4000-8000-000000000002",
+              "name": "summary",
+              "value": "={{ $json.extract.slice(0, 800) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ed1744e7-d49c-462f-952a-2b9f15f0d49a",
+      "name": "Keep title and summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are StudyBuddy, a friendly study helper for a beginner learning generative AI.\n\nRead this Wikipedia summary and turn it into exactly 3 short bullet points in simple words. Start each point with \"- \". No intro line and no closing line, just the 3 points.\n\nTopic: {{ $json.title }}\n\nSummary: {{ $json.summary }}",
+        "batching": {}
+      },
+      "id": "4a30d8e1-769d-4017-9c63-5a23c5d3ec01",
+      "name": "Make 3 StudyBuddy bullet points",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "maxTokensToSample": 2048,
+          "temperature": 0.3
+        }
+      },
+      "id": "e455c328-7173-484b-a17e-fadc9db53afc",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        720,
+        224
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "xz6xK2UrNXa8BLxw",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get Wikipedia summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Wikipedia summary": {
+      "main": [
+        [
+          {
+            "node": "Keep title and summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep title and summary": {
+      "main": [
+        [
+          {
+            "node": "Make 3 StudyBuddy bullet points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Make 3 StudyBuddy bullet points",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf95d5a6-8d6c-4e2b-b34c-31837a43e44c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6d887cba449bb1804bbe3e12786e75cb579b4444cbf132a178f7f46206f54789"
+  },
+  "nodeGroups": [],
+  "id": "ftxH96z6RFqRwRoM",
+  "tags": []
+}
