@@ -1,8 +1,8 @@
-# Day 12: Hello n8n, StudyBuddy without code
+# Day 12: StudyBuddy moves to n8n, no code
 
 **The big idea:** for 11 days I built StudyBuddy in Python. Today I built the same kind of prompt chain in n8n, a visual tool where each step is a box and you join the boxes with lines. No code, just clicking, and I can watch the data move from one box to the next.
 
-![My first n8n workflow, all boxes green](../images/day12-n8n-canvas.png)
+![My StudyBuddy workflow in n8n, all boxes green](../images/day12-n8n-canvas.png)
 
 ## What I learned, in my own words
 
