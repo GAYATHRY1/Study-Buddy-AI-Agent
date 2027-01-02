@@ -1,0 +1,161 @@
+{
+  "name": "StudyBuddy Day 13 - AI Agent with memory and tools",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "bcdd2c01-1259-4eab-9b43-7f008292f56d",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "633eec34-dc6d-420e-83f9-6804d1c480f1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are StudyBuddy, a friendly AI study assistant for a beginner learning generative AI.\n\nRules:\n1. Use the Wikipedia tool whenever you need background facts, names or dates. Don't guess them.\n2. Always use the Calculator tool for any arithmetic instead of working it out yourself.\n3. Keep explanations clear, beginner-friendly and under 150 words, in simple words.\n4. Remember what the learner tells you (like the topic they're studying) and use it in later answers.\n5. End every explanation with one short check-your-understanding question.",
+          "maxIterations": 10
+        }
+      },
+      "id": "0516ff36-5dd9-4197-8c06-ac3bbba837c2",
+      "name": "StudyBuddy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        256,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "maxTokensToSample": 2048,
+          "temperature": 0.3
+        }
+      },
+      "id": "67ebade4-c829-4fce-8cbc-7ef66c1647f4",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        128,
+        240
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "xz6xK2UrNXa8BLxw",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5563fe17-a647-47f2-abb1-56b1dbd8642b",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d99765b7-1519-4d63-b563-a0b3daf57b7a",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        448,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "872553e1-ec79-4c71-9830-d54e8581609a",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        608,
+        240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "StudyBuddy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "StudyBuddy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "StudyBuddy Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "StudyBuddy Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "StudyBuddy Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e5685dd0-65d9-4d28-a224-878c34dba5e3",
+  "meta": {
+    "instanceId": "6d887cba449bb1804bbe3e12786e75cb579b4444cbf132a178f7f46206f54789"
+  },
+  "nodeGroups": [],
+  "id": "JsVW1Yt3bWxv5H9g",
+  "tags": []
+}
